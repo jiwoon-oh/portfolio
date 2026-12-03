@@ -68,4 +68,4 @@ Each case study reports its estimates together with their limitations.
 
 ## About this repository
 
-The site is plain HTML and CSS (`index.html`, `projects/`, `assets/`).
+The site is plain HTML and CSS (`index.html`, `projects/`, `assets/`), with one short script (`assets/motion.js`) for the number count-up on the case studies and the project image preview on the landing page.

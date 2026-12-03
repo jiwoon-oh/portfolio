@@ -5,10 +5,10 @@
    subtitle, lede, byline grid, pick boxes) → sticky rail +
    numbered sections → footer.
 
-   Colours and type follow the landing page: warm grey ground,
-   charcoal text, Pretendard for headings and body (Latin and Hangul),
-   1px hairlines, no shadows or blur. Charts keep their own
-   colours inside the PNGs; text on the page is achromatic.
+   Colours and type follow the landing page: oat ground (60%),
+   forest green second (30%), tomato accent (10%), charcoal text,
+   Pretendard for headings and body (Latin and Hangul), 1px hairlines,
+   no shadows or blur. Charts keep their own colours inside the PNGs.
 
      <link rel="stylesheet" href="../../assets/case.css">
 
@@ -17,11 +17,11 @@
    ============================================================ */
 
 :root{
-  --bg:#E7E5E0;
+  --bg:#EEE5D4;           /* oat */
   --ink:#262626;
   --ink-2:#3D3C39;        /* secondary body text, 9.6:1 on --bg */
   --ink-3:#666460;        /* small labels and captions, 4.7:1 on --bg */
-  --box:#EDEBE7;          /* panels: a shade lighter than --bg */
+  --box:#F5EFE4;          /* panels: a shade lighter than --bg */
   --line:rgba(0,0,0,.18);
   --line-soft:rgba(0,0,0,.12);
   /* Accent names used inline in the pages (style="color:var(--rose)")
@@ -158,6 +158,9 @@ em{font-style:normal;font-weight:600}
 /* figure — no frame; the chart sits on the page, caption below */
 figure{margin:40px 0 36px;padding:0}
 figure img{width:100%;height:auto;display:block}
+/* the PNGs were rendered on the old #E7E5E0 page colour; a plate of that
+   colour frames them until they are re-rendered on --bg */
+figure img{background:#E7E5E0;padding:14px;border-radius:var(--r)}
 figcaption{font-size:13.5px;color:var(--ink-3);margin-top:14px;line-height:1.65;max-width:80ch;
   padding-top:12px;border-top:1px solid var(--line-soft)}
 figcaption strong{color:var(--ink-2)}
@@ -172,9 +175,9 @@ th{font-size:11px;letter-spacing:.06em;color:var(--ink-3);font-weight:500;text-t
 th.tl,td.tl{text-align:left}
 td.lead{font-weight:600}
 tr:last-child td{border-bottom:none}
-tr.mark td{background:rgba(30,65,55,.12);color:var(--green)}
+tr.mark td{background:rgba(29,74,53,.12);color:var(--green)}
 tr.mark{--blue:var(--green);--violet:var(--green);--rose:var(--green);--mint:var(--green);--amber:var(--green)}
-tr.mark .chip{color:inherit;border-color:rgba(30,65,55,.35)}
+tr.mark .chip{color:inherit;border-color:rgba(29,74,53,.35)}
 
 /* pair rows */
 .pair{display:grid;grid-template-columns:104px 1fr auto auto;gap:14px;align-items:baseline;
@@ -300,18 +303,18 @@ footer p{font-size:13px;color:var(--ink-3);margin:0 0 6px;max-width:110ch}
 }
 @media (prefers-reduced-motion:reduce){.pick{animation:none;opacity:1;transform:none}}
 
-/* ── accent: deep green #1e4137 for emphasis text, coral #FC726C for
-   markers only (coral is 2.1:1 on --bg, so never used for text) ── */
-:root{--green:#1e4137;--coral:#FC726C;--on-green:#F1EEE8;--on-green-2:#C9D3CC}
+/* ── accent: forest #1D4A35 for emphasis text (8.1:1 on --bg), tomato
+   #F2462E for markers only (2.9:1 on --bg, so never used for text) ── */
+:root{--green:#1D4A35;--tomato:#F2462E;--on-green:#EEE5D4;--on-green-2:rgba(238,229,212,.78)}
 .rail a{position:relative;transition:color .25s,padding-left .25s}
 .rail a:hover{color:var(--green)}
-.rail a.on{color:var(--coral);padding-left:12px}
-.rail a::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;background:var(--coral);
+.rail a.on{color:var(--green);padding-left:12px}
+.rail a::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;background:var(--tomato);
   transform:scaleY(0);transition:transform .25s}
 .rail a.on::before{transform:scaleY(1)}
 .sec-no{color:var(--green)}
 .pick .val,.stat .v,.v.blue,.v.violet,.v.rose,.v.mint,.v.ink,.v.amber{color:var(--green)}
-.pick.keep{border-top:3px solid var(--coral)}
+.pick.keep{border-top:3px solid var(--tomato)}
 .pick.keep .tag{background:var(--green);border-color:var(--green);color:var(--on-green)}
 .callout{background:var(--green);border-color:var(--green);color:var(--on-green)}
 .callout .big,.callout .sub{color:var(--on-green-2)}
@@ -326,9 +329,18 @@ a:focus-visible{outline-color:var(--green)}
 }
 @media (prefers-reduced-motion:reduce){.rail a,.rail a::before{transition:none}}
 
-/* hover: coral #FC726C on every link; callout boxes keep their own colours */
+/* hover: text turns forest, the underline turns tomato */
 a{transition:color .2s,text-decoration-color .2s}
-a:hover{color:var(--coral);text-decoration-color:var(--coral)}
-.nav .lang a:hover,.rail a:hover,.rail a.on:hover{color:var(--coral)}
-.callout a:hover{color:var(--on-green);text-decoration-color:var(--on-green)}
+a:hover{color:var(--green);text-decoration-color:var(--tomato)}
+.nav .lang a:hover,.rail a:hover,.rail a.on:hover{color:var(--green)}
+.callout a:hover{color:var(--on-green);text-decoration-color:var(--tomato)}
 @media (prefers-reduced-motion:reduce){a{transition:none}}
+
+/* forest footer, full width behind the .wrap box */
+footer{background:var(--green);border-top-color:var(--green);color:var(--on-green);
+  box-shadow:0 0 0 100vmax var(--green);clip-path:inset(0 -100vmax);margin-top:56px}
+footer p{color:var(--on-green-2)}
+footer a,footer a:hover{color:var(--on-green)}
+footer a:focus-visible{outline-color:var(--on-green)}
+
+

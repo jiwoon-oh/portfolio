@@ -23,11 +23,14 @@
    Swiss / editorial: warm grey ground, charcoal type, hairlines.
    ============================================================ */
 :root{
-  --bg:#E7E5E0; --ink:#262626; --mute:#9C9A95; --line:rgba(0,0,0,.18);
-  /* #9C9A95 is 2.2:1 on --bg: kept for the large headline words and [✓] marks;
-     small text uses --mute-text (4.7:1) */
+  /* 60 / 30 / 10: oat ground, forest second, tomato accent */
+  --bg:#EEE5D4; --forest:#1D4A35; --tomato:#F2462E; --oat:#EEE5D4;
+  --ink:#262626; --mute:#9C9A95; --line:rgba(0,0,0,.18);
+  /* #9C9A95 is 2.3:1 on --bg: kept for the large headline words and [✓] marks;
+     small text uses --mute-text (4.7:1). Forest is 8.1:1 on --bg.
+     Tomato is 2.9:1 on --bg, so it marks lines, arrows and dots, never text. */
   --mute-text:#666460;
-  /* headline grey 3.1:1 on --bg; headline charcoal 4.4:1 against it */
+  /* headline grey 3.2:1 on --bg */
   --head-mute:#82807B; --head-ink:#1A1A1A;
   --sans:"Pretendard Variable","Pretendard",system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --display:var(--sans);
@@ -70,7 +73,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offse
 .menu a:hover{text-decoration:underline}
 .c-menu .lang{display:flex;align-self:flex-start;gap:2px;width:max-content;margin-left:24px;border:1px solid var(--line);border-radius:999px;padding:2px}
 .c-menu .lang span,.c-menu .lang a{font-size:14px;font-weight:600;letter-spacing:.04em;line-height:1;padding:8px 14px;border-radius:999px;text-decoration:none}
-.c-menu .lang span{background:#1e4137;color:#F1EEE8}
+.c-menu .lang span{background:var(--forest);color:#F1EEE8}
 .c-menu .lang a{color:#666460}
 .c-menu .lang a:hover{color:var(--ink);text-decoration:none}
 
@@ -79,7 +82,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offse
 .seework{font-size:15px;font-weight:500}
 
 h1.headline{font-size:clamp(46px,7.6vw,138px);color:var(--head-mute);max-width:12ch}
-h1.headline .on{color:#1e4137}
+h1.headline .on{color:var(--forest)}
 
 /* ── sections: two columns with a hairline between ───────── */
 .sec{display:grid;grid-template-columns:3fr 7fr;border-bottom:1px solid var(--line);scroll-margin-top:0}
@@ -153,13 +156,53 @@ footer{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;
   .acc details[open] .pbody{animation:none}
 }
 
-/* hover: coral #FC726C on every link (callout boxes keep their own colours) */
-:root{--coral:#FC726C}
-a{transition:color .2s,text-decoration-color .2s}
-a:hover{color:var(--coral);text-decoration-color:var(--coral)}
-.menu a:hover,.c-menu .lang a:hover{color:var(--coral)}
-.acc summary:hover .ptitle{color:var(--coral);text-decoration-color:var(--coral)}
-@media (prefers-reduced-motion:reduce){a{transition:none}}
+/* hover: text turns forest, a tomato line marks it */
+a{transition:color .2s,text-decoration-color .2s,background-size .35s cubic-bezier(.2,.7,.2,1)}
+a:hover{color:var(--forest);text-decoration-color:var(--tomato)}
+.c-menu .lang a:hover{color:var(--forest)}
+h1.headline .dot{color:var(--tomato)}
+
+/* line hover: a tomato rule draws left to right over the resting hairline */
+.menu a,.seework,.plinks a,.contact-links a{text-decoration:none;padding-bottom:2px;
+  background-image:linear-gradient(var(--tomato),var(--tomato)),linear-gradient(currentColor,currentColor);
+  background-repeat:no-repeat;background-position:0 100%,0 100%;background-size:0% 2px,100% 1px}
+.menu a{background-size:0% 2px,0% 1px}
+.menu a:hover,.seework:hover,.plinks a:hover,.contact-links a:hover{text-decoration:none;background-size:100% 2px,100% 1px}
+.acc .ptitle{justify-self:start;padding-bottom:5px;
+  background:linear-gradient(var(--tomato),var(--tomato)) no-repeat 0 100% / 0% 3px;
+  transition:background-size .35s cubic-bezier(.2,.7,.2,1),color .2s}
+.acc summary:hover .ptitle{text-decoration:none;color:var(--forest);background-size:100% 3px}
+
+/* accordion: height eases open where ::details-content is supported */
+.acc .arw{color:var(--forest)}
+.acc .arw::after{content:"↓";display:inline-block;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.acc details[open] .arw::after{content:"↓";transform:rotate(180deg);color:var(--tomato)}
+@supports selector(::details-content){
+  .acc{interpolate-size:allow-keywords}
+  .acc details::details-content{block-size:0;overflow:clip;
+    transition:block-size .38s cubic-bezier(.2,.7,.2,1),content-visibility .38s allow-discrete}
+  .acc details[open]::details-content{block-size:auto}
+}
+
+/* forest band: contact + footer at the end */
+#contact,footer{background:var(--forest);color:var(--oat);
+  --line:rgba(238,229,212,.22);--mute-text:rgba(238,229,212,.72)}
+#contact a:hover,footer a:hover{color:var(--oat)}
+#contact a:focus-visible{outline-color:var(--oat)}
+footer{color:var(--mute-text)}
+
+
+/* image reveal: a closed project's thumbnail follows the cursor (assets/motion.js) */
+.reveal{position:fixed;left:0;top:0;z-index:20;width:260px;aspect-ratio:16 / 10;pointer-events:none}
+.reveal img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.8);border-radius:2px;
+  box-shadow:0 12px 32px rgba(38,38,38,.2);opacity:0;transform:scale(.92);
+  transition:opacity .2s,transform .28s cubic-bezier(.2,.7,.2,1)}
+.reveal.on img{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  a,.acc .ptitle,.acc .arw::after{transition:none}
+  .acc details::details-content{transition:none}
+}
 </style>
 </head>
 <body>
@@ -187,7 +230,7 @@ a:hover{color:var(--coral);text-decoration-color:var(--coral)}
     </div>
   </div>
   <div class="c-head">
-    <h1 class="headline display">I use <span class="on">data</span> to answer <span class="on">business questions</span>.</h1>
+    <h1 class="headline display">I use <span class="on">data</span> to answer <span class="on">business questions</span><span class="dot">.</span></h1>
   </div>
 </header>
 
@@ -359,8 +402,9 @@ a:hover{color:var(--coral);text-decoration-color:var(--coral)}
 
 <footer>
   <p>Jiwoon Oh · Data Analyst</p>
-  <p>Built with plain HTML and CSS. Figures in the case studies are generated by the analysis code in the linked repositories. Photos: Unsplash.</p>
+  <p>Built with plain HTML and CSS, plus a short script for the motion. Figures in the case studies are generated by the analysis code in the linked repositories. Photos: Unsplash.</p>
 </footer>
 
+<script src="assets/motion.js"></script>
 </body>
 </html>
