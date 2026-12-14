@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jiwoon Oh — Data Analyst</title>
-<meta name="description" content="Data analyst working with statistical analysis, hypothesis testing, observational and panel data, and machine learning. Five case studies: a campaign response analysis with fixed effects, an esports draft recommender validated on held-out games, a Seoul closure-risk analysis using propensity-score matching, a household revenue concentration analysis, and a three-way promotion comparison.">
+<title>Jiwoon Oh — Data Science &amp; Data Engineering</title>
+<meta name="description" content="Five case studies on esports, retail, and Seoul commercial districts, with code, model evaluations, and limitations.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jiwoon-oh.github.io/portfolio/">
-<meta property="og:title" content="Jiwoon Oh — Data Analyst">
-<meta property="og:description" content="Statistical analysis, hypothesis testing, panel data and machine learning. Five case studies: campaign response, esports draft recommendation, Seoul closure risk, revenue concentration and promotion comparison.">
+<meta property="og:title" content="Jiwoon Oh — Data Science &amp; Data Engineering">
+<meta property="og:description" content="Five case studies on esports, retail, and Seoul commercial districts, with code, model evaluations, and limitations.">
 <meta property="og:image" content="https://jiwoon-oh.github.io/portfolio/assets/og-cover.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Jiwoon Oh, Data Analyst: statistical analysis, hypothesis testing and machine learning">
+<meta property="og:image:alt" content="Jiwoon Oh — Data Science &amp; Data Engineering Portfolio">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin>
@@ -225,7 +225,7 @@ footer{color:var(--mute-text)}
   </nav>
   <div class="c-side">
     <div class="go">
-      <p class="limits">Each one reports its estimates together with their limitations.</p>
+      <p class="limits">Based in South Korea. Open to remote data science and data engineering roles.</p>
       <a class="seework" href="#work">See the work ↘</a>
     </div>
   </div>
@@ -241,10 +241,10 @@ footer{color:var(--mute-text)}
   <div>
     <p class="lab">[01] Selected work</p>
     <h2 class="display">Projects</h2>
-    <p class="lead">Each case study starts from a question about the data and uses the method that suits it: fixed-effects panel models for campaign response, predictive models with draft simulation for esports draft recommendation, propensity-score matching for the observational Seoul data, descriptive and predictive analysis for revenue concentration, and a direct group comparison for the promotion study.</p>
+    <p class="lead">Explore how I tested a draft model on future games and how campaign targeting shaped the spending comparisons in a retail study.</p>
     <ul class="checks">
-      <li>Panel · Fixed effects</li>
       <li>Predictive · Simulation</li>
+      <li>Panel · Fixed effects</li>
       <li>Observational · Matching</li>
       <li>Descriptive · Predictive</li>
       <li>Group comparison</li>
@@ -254,9 +254,26 @@ footer{color:var(--mute-text)}
   <div class="acc">
     <details open>
       <summary>
+        <h3 class="ptitle display">Esports Draft Recommendation</h3>
+        <span class="arw" aria-hidden="true"></span>
+        <span class="pq">Across 55 held-out play-in and playoff games, the opponent’s actual pick appeared in the top five on 63.5% of pick turns. The baseline reached 41.6%.</span>
+      </summary>
+      <div class="pbody">
+        <div>
+          <p class="pmeta"><span class="lab">[Predictive · Simulation]</span></p>
+          <p class="pmethods">I built the draft model and froze it using regular-season data. A teammate contributed the daily champion meta score.</p>
+          <p class="plinks"><a href="projects/lol-draft/index.html" aria-label="Case study: Esports Draft Recommendation">Case study ↗</a><a href="https://github.com/jiwoon-oh/lol-project" target="_blank" rel="noopener" aria-label="Code and outputs for Esports Draft Recommendation on GitHub">Code ↗</a></p>
+        </div>
+        <a class="pshot" href="projects/lol-draft/index.html" aria-label="Case study: Esports Draft Recommendation"><img src="assets/thumbs/lol.webp" alt="Retro computer, handheld console, joystick and cassette tapes under pink and blue light" width="640" height="400" loading="lazy"></a>
+      </div>
+    </details>
+
+
+    <details>
+      <summary>
         <h3 class="ptitle display">Campaign Response Heterogeneity</h3>
         <span class="arw" aria-hidden="true"></span>
-        <span class="pq">Campaigns look far more effective on low spenders. Is that the campaign, or who receives it?</span>
+        <span class="pq">If campaign recipients spend more, how much of the difference can we attribute to the campaign?</span>
       </summary>
       <div class="pbody">
         <div>
@@ -265,22 +282,6 @@ footer{color:var(--mute-text)}
           <p class="plinks"><a href="projects/dunnhumby-customer/case2/index.html" aria-label="Case study: Campaign Response Heterogeneity">Case study ↗</a><a href="https://github.com/jiwoon-oh/dunnhumby-campaign-response" target="_blank" rel="noopener" aria-label="Code and outputs for Campaign Response Heterogeneity on GitHub">Code ↗</a></p>
         </div>
         <a class="pshot" href="projects/dunnhumby-customer/case2/index.html" aria-label="Case study: Campaign Response Heterogeneity"><img src="assets/thumbs/campaign.webp" alt="Shopper putting bread into a grocery cart" width="640" height="400" loading="lazy"></a>
-      </div>
-    </details>
-
-    <details>
-      <summary>
-        <h3 class="ptitle display">Esports Draft Recommendation</h3>
-        <span class="arw" aria-hidden="true"></span>
-        <span class="pq">Can a model predict the opponent's next ban or pick, and tell which of ours actually wins more?</span>
-      </summary>
-      <div class="pbody">
-        <div>
-          <p class="pmeta"><span class="lab">[Predictive · Simulation]</span></p>
-          <p class="pmethods">Hierarchical GLM · LightGBM ranking · Monte Carlo draft simulation · 2,055 pro games</p>
-          <p class="plinks"><a href="projects/lol-draft/index.html" aria-label="Case study: Esports Draft Recommendation">Case study ↗</a><a href="https://github.com/jiwoon-oh/lol-project" target="_blank" rel="noopener" aria-label="Code and outputs for Esports Draft Recommendation on GitHub">Code ↗</a></p>
-        </div>
-        <a class="pshot" href="projects/lol-draft/index.html" aria-label="Case study: Esports Draft Recommendation"><img src="assets/thumbs/lol.webp" alt="Retro computer, handheld console, joystick and cassette tapes under pink and blue light" width="640" height="400" loading="lazy"></a>
       </div>
     </details>
 
@@ -390,7 +391,7 @@ footer{color:var(--mute-text)}
     <h2 class="display">Get in touch</h2>
   </div>
   <div>
-    <p>Open to data analyst and data scientist roles. The code for each study is on GitHub.</p>
+    <p>Available to start remotely from South Korea. Email me about data science or data engineering roles.</p>
     <p class="contact-links">
       <a href="mailto:jiwoonds@gmail.com">jiwoonds@gmail.com ↗</a>
       <a href="https://github.com/jiwoon-oh" target="_blank" rel="noopener">github.com/jiwoon-oh ↗</a>
@@ -401,7 +402,7 @@ footer{color:var(--mute-text)}
 </main>
 
 <footer>
-  <p>Jiwoon Oh · Data Analyst</p>
+  <p>Jiwoon Oh · Data Science &amp; Data Engineering</p>
   <p>Built with plain HTML and CSS, plus a short script for the motion. Figures in the case studies are generated by the analysis code in the linked repositories. Photos: Unsplash.</p>
 </footer>
 

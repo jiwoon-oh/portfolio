@@ -1,6 +1,6 @@
-# Jiwoon Oh — Data Analyst
+# Jiwoon Oh — Data Science & Data Engineering
 
-Data analyst. I work with promotion comparison, observational, and customer transaction data, using statistical analysis and machine learning to evaluate patterns and support business decisions.
+I use data to answer business questions. I am based in South Korea and open to remote data science and data engineering roles.
 
 **Site:** https://jiwoon-oh.github.io/portfolio/ · **Email:** [jiwoonds@gmail.com](mailto:jiwoonds@gmail.com)
 
@@ -10,24 +10,24 @@ Each case study reports its estimates together with their limitations.
 
 <table>
 <tr>
-<td width="240" valign="middle"><a href="https://github.com/jiwoon-oh/dunnhumby-campaign-response"><img width="220" src="assets/thumbs/campaign.webp" alt="Shopper putting bread into a grocery cart"></a></td>
+<td width="240" valign="middle"><a href="https://github.com/jiwoon-oh/lol-project"><img width="220" src="assets/thumbs/lol.webp" alt="Retro computer, handheld console, joystick and cassette tapes under pink and blue light"></a></td>
 <td valign="middle">
 
-> Campaigns look far more effective on low spenders. Is that the campaign, or who receives it?
+> Across 55 held-out games, the opponent’s actual pick appeared in the top five on 63.5% of pick turns. The baseline reached 41.6%.
 
-**Campaign Response Heterogeneity** · *Panel · Fixed effects* — Two-way Fixed Effects, Clustered SE, Lead-Effect Testing, BH-FDR  
-[Case study](https://jiwoon-oh.github.io/portfolio/projects/dunnhumby-customer/case2/) · [Code](https://github.com/jiwoon-oh/dunnhumby-campaign-response)
+**Esports Draft Recommendation** · *Predictive · Simulation* — Hierarchical Elastic Net/Ridge GLM, LightGBM Ranking, Monte Carlo Simulation, Time-Split Validation<br>
+[Case study](https://jiwoon-oh.github.io/portfolio/projects/lol-draft/) · [Code](https://github.com/jiwoon-oh/lol-project)
 
 </td>
 </tr>
 <tr>
-<td width="240" valign="middle"><a href="https://github.com/jiwoon-oh/lol-project"><img width="220" src="assets/thumbs/lol.webp" alt="Retro computer, handheld console, joystick and cassette tapes under pink and blue light"></a></td>
+<td width="240" valign="middle"><a href="https://github.com/jiwoon-oh/dunnhumby-campaign-response"><img width="220" src="assets/thumbs/campaign.webp" alt="Shopper putting bread into a grocery cart"></a></td>
 <td valign="middle">
 
-> Can a model predict the opponent's next ban or pick, and tell which of ours actually wins more?
+> How does a retailer’s choice of campaign recipients affect what we can infer about spending?
 
-**Esports Draft Recommendation** · *Predictive · Simulation* — Hierarchical Elastic Net/Ridge GLM, LightGBM Ranking, Monte Carlo Simulation, Time-Split Validation  
-[Case study](https://jiwoon-oh.github.io/portfolio/projects/lol-draft/) · [Code](https://github.com/jiwoon-oh/lol-project)
+**Campaign Response Heterogeneity** · *Panel · Fixed effects* — Two-way Fixed Effects, Clustered SE, Lead-Effect Testing, BH-FDR<br>
+[Case study](https://jiwoon-oh.github.io/portfolio/projects/dunnhumby-customer/case2/) · [Code](https://github.com/jiwoon-oh/dunnhumby-campaign-response)
 
 </td>
 </tr>

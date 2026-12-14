@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Esports Draft Recommendation | Case Study</title>
-<meta name="description" content="A League of Legends draft tool built from a T1 analyst's point of view. A pick-choice model put the opponent's actual pick in its top 5 63.5% of the time on 55 held-out playoff games (baseline 41.6%). The pick recommender was checked on 301 out-of-sample LCK games; the ban ranking failed its check and is shown as reference only.">
-<meta property="og:title" content="Esports draft prediction: opponent picks in the top 5 63.5% of the time on held-out playoffs">
+<meta name="description" content="A League of Legends draft tool built from a T1 analyst's point of view. A pick-choice model put the opponent's actual pick in its top 5 63.5% of the time on 55 held-out play-in and playoff games (baseline 41.6%). The pick recommender was checked on 301 out-of-sample LCK games; the ban ranking failed its check and is shown as reference only.">
+<meta property="og:title" content="Esports draft prediction: opponent picks in the top 5 63.5% of the time in held-out play-in and playoff games">
 <meta property="og:description" content="2,055 pro games, 27,177 solo-queue games, time-ordered validation; pick recommendations checked out of sample, ban ranking did not pass.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin>
@@ -26,10 +26,10 @@
 </nav>
 
 <header class="wrap hero">
-  <p class="kicker">[Case 02]</p>
+  <p class="kicker">[Case 01]</p>
   <h1>Esports Draft Recommendation</h1>
   <p class="subtitle">Predicting the opponent's next ban or pick, and recommending which of ours wins more</p>
-  <p class="lede">During a draft an analyst wants three answers: what the opponent will take next, how much a champion changes our chance of winning, and therefore what to ban or pick now. I built a separate model for each. On 55 playoff games held back until the end and evaluated once, the opponent's actual pick was in the model's top 5 63.5% of the time, against 41.6% for a meta-and-roster baseline. The pick recommendations were then checked on 301 LCK games the models had not seen: teams that strayed further from them lost more, an observational association rather than proof. The ban ranking did not pass the same check and is shown as reference only.</p>
+  <p class="lede">I built the opponent-choice model using a daily champion meta score contributed by a teammate. I froze the model on regular-season data, then evaluated it once on 55 play-in and playoff games. It ranked the actual champion in its top five on 63.5% of pick turns, versus 41.6% for the baseline. A separate check on 301 LCK games found an association between pick recommendations and outcomes. The ban ranking failed that check.</p>
   <dl class="byline">
     <div><dt>Approach</dt><dd>Predictive modelling, simulation &amp; time-ordered validation</dd></div>
     <div><dt>Data</dt><dd>2,055 pro games · 503 LCK drafts · 27,177 solo-queue games</dd></div>
@@ -38,7 +38,7 @@
   </dl>
   <div class="picks">
     <div class="pick keep">
-      <p class="name">OPPONENT PICK · TOP 5 · 55 PLAYOFF GAMES</p>
+      <p class="name">OPPONENT PICK · TOP 5 · 55 PLAY-IN AND PLAYOFF GAMES</p>
       <p class="val">63.5<span class="unit">%</span></p>
       <span class="tag">Baseline 41.6%, evaluated once</span>
     </div>
@@ -53,7 +53,7 @@
       <span class="tag">95% CI [−3.71, +0.61], did not pass</span>
     </div>
   </div>
-  <p class="picks-note">2026 LCK season · trained on games up to Aug 25 · playoffs (from Aug 26) held back for the final test</p>
+  <p class="picks-note">2026 LCK season · trained on games up to Aug 25 · play-in and playoff games (from Aug 26) held back for the final test</p>
 </header>
 
 <div class="wrap main">
@@ -89,7 +89,7 @@
     <table>
       <thead><tr><th class="tl">Question during the draft</th><th class="tl">Output</th><th class="tl">How it was checked</th></tr></thead>
       <tbody>
-        <tr><td class="tl">What will the opponent pick or ban next?</td><td class="tl lead">M4 pick-choice model: a probability for every legal champion</td><td class="tl">55 playoff games, once, after the model was frozen</td></tr>
+        <tr><td class="tl">What will the opponent pick or ban next?</td><td class="tl lead">M4 pick-choice model: a probability for every legal champion</td><td class="tl">55 play-in and playoff games, once, after the model was frozen</td></tr>
         <tr><td class="tl">How much does this champion change our chance of winning?</td><td class="tl lead">Win value: a champion's share of gold at 10/15/20/25 min plus wins at equal gold</td><td class="tl">970 pro games over 5 evaluation patches</td></tr>
         <tr><td class="tl">So what should we ban or pick now?</td><td class="tl lead">M5 recommender: plays out the rest of the draft thousands of times per candidate</td><td class="tl">301 LCK games, models rebuilt from data before each patch</td></tr>
       </tbody>
@@ -159,7 +159,7 @@
   <div class="grid2">
     <div class="card tight">
       <h4>Approach</h4>
-      <p class="small">Models whose reasons can be shown: GLMs (logistic, ridge, elastic net, Poisson) with coefficients and intervals for the value side. LightGBM is mixed into opponent prediction only, where hit rate is the goal. Every split is in time order, and the playoffs stayed closed until the end.</p>
+      <p class="small">Models whose reasons can be shown: GLMs (logistic, ridge, elastic net, Poisson) with coefficients and intervals for the value side. LightGBM is mixed into opponent prediction only, where hit rate is the goal. Every split is in time order, and the play-in and playoff games stayed closed until the end.</p>
     </div>
     <div class="card tight">
       <h4>Scope</h4>
@@ -254,7 +254,7 @@
   </div>
   <div class="card">
     <h4>② Choosing among many variants on one rehearsal is optimistic</h4>
-    <p class="small">That is why M4 was checked again on the playoffs, and the win-value and replay results on patches the rehearsal never used. The extra patches changed one decision (section 05 B).</p>
+    <p class="small">That is why M4 was evaluated on held-out play-in and playoff games, and the win-value and replay results on patches the rehearsal never used. The extra patches changed one decision (section 05 B).</p>
   </div>
   <div class="card">
     <h4>③ Pass rules were written before running</h4>
@@ -287,8 +287,8 @@
   </div>
 
   <figure>
-    <img src="assets/m4_topk.png" alt="Bar chart of top 1, top 3 and top 5 hit rates on 55 playoff games. Picks: baseline 14.0, 31.5, 41.6 percent against M4 26.7, 50.4, 63.5 percent. Bans: baseline 17.5, 32.4, 43.8 percent against M4 30.0, 52.2, 64.7 percent.">
-    <figcaption>Final test on 55 held-out playoff games, evaluated once. Top 5 is 3–5 points below the rehearsal, but the gap over the baseline (+21–22 points) is larger.</figcaption>
+    <img src="assets/m4_topk.png" alt="Bar chart of top 1, top 3 and top 5 hit rates on 55 play-in and playoff games. Picks: baseline 14.0, 31.5, 41.6 percent against M4 26.7, 50.4, 63.5 percent. Bans: baseline 17.5, 32.4, 43.8 percent against M4 30.0, 52.2, 64.7 percent.">
+    <figcaption>Final test on 55 held-out play-in and playoff games, evaluated once. Top 5 is 3–5 points below the rehearsal, but the gap over the baseline (+21–22 points) is larger.</figcaption>
   </figure>
 
   <figure>
