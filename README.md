@@ -6,9 +6,20 @@ I use data to answer business questions. I am based in South Korea and open to r
 
 ## Projects
 
-Each case study reports its estimates together with their limitations.
+Each study links its findings to code, validation results and limitations.
 
 <table>
+<tr>
+<td width="240" valign="middle"><a href="https://jiwoon-oh.github.io/portfolio/projects/power-demand/"><img width="220" src="assets/thumbs/power-demand.webp" alt="Hourly prediction rows inserted on first run and replay"></a></td>
+<td valign="middle">
+
+> Can one failed operating day be recovered without duplicating forecasts?
+
+**Replaying a Day-Ahead Power Forecast** · Airflow, PostgreSQL and dbt on AWS. Processed 730 days and verified a duplicate-free one-day replay.<br>
+[Case study](https://jiwoon-oh.github.io/portfolio/projects/power-demand/) · [Code](https://github.com/jiwoon-oh/power-demand)
+
+</td>
+</tr>
 <tr>
 <td width="240" valign="middle"><a href="https://github.com/jiwoon-oh/lol-project"><img width="220" src="assets/thumbs/lol.webp" alt="Retro computer, handheld console, joystick and cassette tapes under pink and blue light"></a></td>
 <td valign="middle">

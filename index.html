@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jiwoon Oh — Data Science &amp; Data Engineering</title>
-<meta name="description" content="Five case studies on esports, retail, and Seoul commercial districts, with code, model evaluations, and limitations.">
+<meta name="description" content="Six case studies in data engineering and analytics, from replayable power forecasts to esports, retail, and Seoul commercial districts.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jiwoon-oh.github.io/portfolio/">
 <meta property="og:title" content="Jiwoon Oh — Data Science &amp; Data Engineering">
-<meta property="og:description" content="Five case studies on esports, retail, and Seoul commercial districts, with code, model evaluations, and limitations.">
+<meta property="og:description" content="Six case studies in data engineering and analytics, from replayable power forecasts to esports, retail, and Seoul commercial districts.">
 <meta property="og:image" content="https://jiwoon-oh.github.io/portfolio/assets/og-cover.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -241,8 +241,9 @@ footer{color:var(--mute-text)}
   <div>
     <p class="lab">[01] Selected work</p>
     <h2 class="display">Projects</h2>
-    <p class="lead">Explore how I tested a draft model on future games and how campaign targeting shaped the spending comparisons in a retail study.</p>
+    <p class="lead">Start with the power pipeline to see how a failed day is recovered, or the esports study to see how a model performs on future games.</p>
     <ul class="checks">
+      <li>Batch processing · Recovery</li>
       <li>Predictive · Simulation</li>
       <li>Panel · Fixed effects</li>
       <li>Observational · Matching</li>
@@ -253,6 +254,21 @@ footer{color:var(--mute-text)}
 
   <div class="acc">
     <details open>
+      <summary>
+        <h3 class="ptitle display">Replaying a Day-Ahead Power Forecast</h3>
+        <span class="arw" aria-hidden="true"></span>
+        <span class="pq">Can a failed day be recovered and a forecast replayed without duplicating the result?</span>
+      </summary>
+      <div class="pbody">
+        <div>
+          <p class="pmeta"><span class="lab">[Data engineering · Batch pipelines]</span></p>
+          <p class="pmethods">I processed 730 days of grid and weather data. A one-day replay inserted 24 prediction rows on the first run and zero on the repeat.</p>
+          <p class="plinks"><a href="projects/power-demand/index.html">Case study ↗</a><a href="https://github.com/jiwoon-oh/power-demand" target="_blank" rel="noopener">Code ↗</a></p>
+        </div>
+        <a class="pshot" href="projects/power-demand/index.html" aria-label="Replaying a Day-Ahead Power Forecast"><img src="assets/thumbs/power-demand.webp" alt="New hourly prediction rows on the first local run and its replay" width="640" height="400" loading="lazy"></a>
+      </div>
+    </details>
+    <details>
       <summary>
         <h3 class="ptitle display">Esports Draft Recommendation</h3>
         <span class="arw" aria-hidden="true"></span>

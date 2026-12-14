@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전력 수요 예보 재현 파이프라인 | Jiwoon Oh</title>
+<meta name="description" content="실측 수요가 나중에 정정돼도 어제의 예측과 당시의 평가를 다시 확인할 수 있어야 합니다. 뉴잉글랜드 전력·기상 자료를 시간별로 연결하고, 하루를 다시 처리해도 결과가 중복되지 않도록 파이프라인을 구축했습니다.">
+<meta property="og:title" content="전력 수요 예보 재현 파이프라인">
+<meta property="og:description" content="실측 수요가 나중에 정정돼도 어제의 예측과 당시의 평가를 다시 확인할 수 있어야 합니다. 뉴잉글랜드 전력·기상 자료를 시간별로 연결하고, 하루를 다시 처리해도 결과가 중복되지 않도록 파이프라인을 구축했습니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../../assets/case.css">
+<link rel="stylesheet" href="architecture.css">
+</head><body>
+<nav class="nav" id="nav">
+<div class="wrap">
+<a aria-label="Jiwoon Oh, 홈" class="brand" href="../../index.ko.html">JO.</a>
+<ul>
+<li><a href="../../index.ko.html#work">Work</a></li>
+<li><a href="../../index.ko.html#about">About</a></li>
+<li><a href="../../index.ko.html#contact">Contact</a></li>
+<li class="lang"><a aria-label="View in English" href="index.html" hreflang="en" lang="en">EN</a><span aria-current="page">KO</span></li>
+</ul>
+</div>
+</nav>
+<header class="wrap hero"><p class="kicker">[Case 01]</p><h1>전력 수요 예보 재현 파이프라인</h1><p class="subtitle">전날 정오에 알 수 있었던 정보로 다음 날 예보를 재현할 수 있을까?</p><p class="lede">실측 수요가 나중에 정정돼도 어제의 예측과 당시의 평가를 다시 확인할 수 있어야 합니다. 뉴잉글랜드 전력·기상 자료를 시간별로 연결하고, 하루를 다시 처리해도 결과가 중복되지 않도록 파이프라인을 구축했습니다.</p>
+<dl class="byline"><div><dt>역할</dt><dd>파이프라인 설계·구현·평가</dd></div><div><dt>데이터</dt><dd>ISO New England · NOAA GFS</dd></div><div><dt>기술</dt><dd>Airflow · PostgreSQL · dbt · AWS EC2/EBS</dd></div><div><dt>프로젝트 링크</dt><dd><a href="#pipeline">파이프라인 ↓</a> · <a href="https://github.com/jiwoon-oh/power-demand">GitHub ↗</a></dd></div></dl>
+<div class="picks"><div class="pick keep"><p class="name">처리한 운영일</p><p class="val">730</p><span class="tag"><a href="https://github.com/jiwoon-oh/power-demand/blob/main/docs/phase-4/phase-4-report.md">24개월 자료 ↗</a></span></div><div class="pick split"><p class="name">다시 처리한 실패일</p><p class="val">1</p><span class="tag"><a href="#s3">7일 중 하루만 재처리 ↗</a></span></div><div class="pick keep"><p class="name">재실행 신규 예측 행</p><p class="val">0</p><span class="tag"><a href="#s4">로컬 첫 실행 24행 ↗</a></span></div></div></header>
+<section class="wrap pd-overview" id="pipeline" aria-labelledby="pipeline-title">
+<figure><div class="pd-shell"><div class="pd-map">
+<div class="pd-hero"><span class="pd-id">ISO-NE · NEW ENGLAND</span><h2 class="pd-title" id="pipeline-title">전력 수요 예보 재현 파이프라인</h2><div class="pd-sub">뉴잉글랜드 전력 수요 · 하루치 원본 수집부터 시간별 예측 오차 계산까지</div></div>
+<div class="pd-body">
+<div class="pd-control"><b>Apache Airflow</b><span>EC2에서 월별 백필, 운영일별 재시도, 하루치 수동 재현을 실행합니다.</span></div>
+<div class="pd-stages"><div class="pd-node pd-source"><span class="pd-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m2 9 4-4 5 6 5-8 6 3M2 17l4-4 5 6 5-8 6 3"/></svg></span><span class="pd-tech">ISO-NE / NOAA GFS</span><strong>원천 데이터</strong><span class="pd-copy">ISO-NE의 수요 예보·실측과 NOAA GFS의 세 도시 기온 예보를 사용합니다.</span></div><div class="pd-node pd-archive"><span class="pd-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h18v5H3zM5 9v11h14V9m-10 4h6"/></svg></span><span class="pd-tech">Python / EBS</span><strong>원본 보관</strong><span class="pd-copy">원본 파일을 수집 기록 및 체크섬과 함께 EBS에 보관합니다.</span></div><div class="pd-node pd-store"><span class="pd-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v13c0 4 16 4 16 0V5M4 11c0 4 16 4 16 0"/></svg></span><span class="pd-tech">Python / PostgreSQL</span><strong>검증 및 적재</strong><span class="pd-copy">보관 파일을 검증하고 원본 버전과 가용 시각의 근거를 PostgreSQL에 적재합니다.</span></div><div class="pd-node pd-select"><span class="pd-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg></span><span class="pd-tech">dbt / SQL</span><strong>시간별 입력 구성</strong><span class="pd-copy">UTC 시간으로 자료를 연결하고 전날 미국 동부시간 정오까지 가용했던 예보를 선택합니다.</span></div></div><div class="pd-fork" aria-hidden="true"></div>
+<div class="pd-outputs"><div class="pd-out"><span class="pd-tech">Windows / Python</span><strong>모델 비교</strong><span class="pd-copy">사용 가능한 행을 고정한 뒤 읽기 전용으로 추출합니다. 같은 평가 기간의 같은 시간대로 후보 모델을 비교합니다.</span></div><div class="pd-out"><span class="pd-tech">EC2 / PostgreSQL</span><strong>예측 재현과 평가</strong><span class="pd-copy">채택한 ISO-NE 예보를 시간별로 저장하고, 평가 시점에 가용한 실측 버전으로 오차를 계산합니다.</span></div></div>
+<div class="pd-bottom"><div><strong class="pd-label">예측·평가 테이블 관계</strong><div class="pd-key" role="img" aria-label="예측 실행은 시간별 예측과 평가 실행에 연결됩니다. 시간별 예측과 평가 실행은 각각 시간별 평가에 연결됩니다."><span class="pd-table">forecast_run</span><span class="pd-arrow">→</span><span class="pd-table">hourly_prediction</span><span class="pd-arrow">↓</span><span class="pd-arrow"></span><span class="pd-arrow">↓</span><span class="pd-table">evaluation_run</span><span class="pd-arrow">→</span><span class="pd-table">hourly_evaluation</span></div><span class="pd-copy">화살표는 부모 행 하나와 자식 행 여러 개의 관계입니다.</span></div>
+<div><strong class="pd-label">실행으로 확인한 결과</strong><span class="pd-check">실패한 운영일 하루만 재처리해 7일 백필을 완료했습니다.</span><span class="pd-check">로컬에서 같은 날을 두 번 재현하자 새 시간별 예측 행은 24개에서 0개로 줄었습니다.</span></div></div>
+</div></div></div><figcaption><a href="https://github.com/jiwoon-oh/power-demand/blob/main/docs/phase-9/implemented-system.md">시스템 구성도와 테이블 관계 ↗</a></figcaption></figure>
+</section>
+<div class="wrap main"><nav class="rail" aria-label="목차"><h2>목차</h2><ol><li><a href="#s1">01 · 전날 정오 기준 정하기</a></li>
+<li><a href="#s2">02 · 시간별 입력 한 행의 구성</a></li>
+<li><a href="#s3">03 · 실패한 하루 복구</a></li>
+<li><a href="#s4">04 · 같은 운영일 재실행</a></li>
+<li><a href="#s5">05 · 예측 성능 모니터링</a></li>
+<li><a href="#s6">06 · 검증 범위와 재현</a></li></ol></nav><main>
+<section id="s1">
+<p class="sec-no">01</p><h3>전날 정오 기준 정하기</h3>
+<p>내일의 예보에는 예측 대상 시각과 그 예보를 확인할 수 있었던 시각이 있습니다. 당시의 판단을 재현하기 위해 전날 미국 동부 현지 정오까지 가용했던 버전을 선택했습니다. 가을에 두 번 돌아오는 현지 새벽 한 시는 UTC 키로 구분했습니다.</p><p>처리한 17,520시간 가운데 입력과 가용성 기준을 충족한 공통 표본은 17,470시간이었습니다. <a href="https://github.com/jiwoon-oh/power-demand/blob/main/dbt/freeze_phase4_dataset.sql">공통 표본 선택 SQL ↗</a></p>
+</section>
+<section id="s2">
+<p class="sec-no">02</p><h3>시간별 입력 한 행의 구성</h3>
+<p>dbt는 <code>region</code>과 <code>target_time_utc</code>를 키로 ISO-NE 예보와 GFS 기온을 연결합니다. 한 행에는 공식 예보(MW), 원본 체크섬, 가용 시각의 근거, GFS 예보 실행 시각과 보스턴·하트퍼드·벌링턴의 기온이 담깁니다. 특정 시간의 입력을 점검할 때 당시 선택한 파일까지 추적할 수 있습니다.</p><p><a href="https://github.com/jiwoon-oh/power-demand/blob/main/dbt/models/forecast_inputs.sql">시간별 입력 SQL ↗</a></p>
+</section>
+<section id="s3">
+<p class="sec-no">03</p><h3>실패한 하루 복구</h3>
+<p>2024년 12월 1~7일 백필에서 4일 작업을 의도적으로 실패시켰습니다. 운영일별 완료 기록에서 누락을 확인해 4일만 재처리한 뒤, DB에 저장된 시간별 행을 확인했습니다. 먼저 성공한 6일의 결과는 유지됐고 최종적으로 한 주의 168시간이 모두 채워졌습니다.</p><p><a href="https://github.com/jiwoon-oh/power-demand/blob/main/docs/phase-4/linux-replay-lab.md#부분-복구-실제-결과">부분 복구 실행 기록 ↗</a> · <a href="https://github.com/jiwoon-oh/power-demand/blob/main/airflow/dags/phase4_archive_replay.py">백필 DAG ↗</a></p>
+</section>
+<section id="s4">
+<p class="sec-no">04</p><h3>같은 운영일 재실행</h3>
+<p>2026년 1월 15일을 동일 입력으로 두 번 처리했습니다. 로컬에서는 실행마다 새로 삽입된 행을, EC2에서는 DAG가 성공한 뒤 PostgreSQL에 남은 실행 기록을 확인했습니다.</p><div class="table-wrap"><table><thead><tr><th scope="col">검증 항목</th><th scope="col">첫 실행</th><th scope="col">재실행</th></tr></thead><tbody><tr><th scope="row" class="tl">신규 시간별 예측 · 로컬</th><td>24</td><td>0</td></tr>
+<tr><th scope="row" class="tl">신규 시간별 평가 · 로컬</th><td>24</td><td>0</td></tr>
+<tr><th scope="row" class="tl">통과한 dbt 검사 · 로컬</th><td>18</td><td>18</td></tr>
+<tr><th scope="row" class="tl">저장된 예측 / 평가 실행 · EC2</th><td>1 / 1</td><td>1 / 1</td></tr></tbody></table></div><p><a href="https://github.com/jiwoon-oh/power-demand/blob/main/docs/phase-8/phase-8-report.md">로컬·EC2 검증 기록 ↗</a> · <a href="https://github.com/jiwoon-oh/power-demand/blob/main/src/phase8_demo.py">재실행 구현 ↗</a></p><aside class="card"><h4>예측 하나와 평가 두 건</h4><p>첫 시간의 예측은 11,610 MW, 원래 실측은 11,443.96 MW였습니다. 별도 실험에서 실측에 100 MW를 더한 합성 정정본으로 다시 채점하자 절대오차가 166.04 MW에서 66.04 MW로 바뀌었습니다. 예측은 11,610 MW로 유지됐고, 최초 평가와 정정 후 평가에서 사용한 실측 버전을 각각 추적할 수 있었습니다.</p><a href="https://github.com/jiwoon-oh/power-demand/blob/main/docs/phase-6/phase-6-report.md">합성 정정 실험 ↗</a></aside>
+</section>
+<section id="s5">
+<p class="sec-no">05</p><h3>예측 성능 모니터링</h3>
+<p>마지막 8,735시간에서 공식 예보의 평균 절대오차는 309.35 MW, 사전 지정한 기온 포함 Ridge 보정은 323.42 MW였습니다. 오차 증가량의 95% 구간은 +5.98~+20.41 MW였으므로 운영일 재현에는 공식 예보를 유지했습니다.</p><p><a href="https://github.com/jiwoon-oh/power-demand/blob/main/docs/phase-5/phase-5-report.md">후보 전체 결과와 채택 기준 ↗</a></p>
+<div id="monitoring" class="pd-monitor">
+<div class="pd-monitor-part">
+<h4>보정 모델은 어느 달에 도움이 됐나?</h4>
+<p>2025년 12월부터 2026년 11월까지 매달 동일한 평가 시간대로 계산한 평균 절대오차(MAE)입니다. 낮을수록 예보가 정확합니다.</p>
+<figure><a href="monthly-mae.ko.png"><img src="monthly-mae.ko.png" width="1221" height="582" loading="lazy" alt="12개월 중 10개월에서 Ridge의 오차가 공식 예보보다 컸습니다. 두 예보 모두 7월에 월평균 오차가 가장 컸습니다."></a><figcaption>두 예보 모두 7월에 월평균 오차가 가장 컸습니다. Ridge의 오차가 더 작았던 달은 9월과 10월입니다. 겨울 전체에서는 Ridge의 오차가 26.03 MW, 여름 전체에서는 22.21 MW 더 컸습니다.</figcaption></figure>
+<details><summary>월별 수치와 평가 시간 수 보기</summary><div class="table-wrap"><table><thead><tr><th>월</th><th>시간 수</th><th>공식 MAE (MW)</th><th>Ridge MAE (MW)</th></tr></thead><tbody><tr><th scope="row">2025-12</th><td>744</td><td>276.80</td><td>318.66</td></tr><tr><th scope="row">2026-01</th><td>744</td><td>307.82</td><td>332.65</td></tr><tr><th scope="row">2026-02</th><td>672</td><td>391.11</td><td>400.96</td></tr><tr><th scope="row">2026-03</th><td>743</td><td>376.95</td><td>385.94</td></tr><tr><th scope="row">2026-04</th><td>720</td><td>243.55</td><td>244.14</td></tr><tr><th scope="row">2026-05</th><td>744</td><td>307.76</td><td>322.91</td></tr><tr><th scope="row">2026-06</th><td>720</td><td>293.29</td><td>306.07</td></tr><tr><th scope="row">2026-07</th><td>744</td><td>438.78</td><td>466.11</td></tr><tr><th scope="row">2026-08</th><td>744</td><td>357.17</td><td>383.40</td></tr><tr><th scope="row">2026-09</th><td>720</td><td>292.16</td><td>284.43</td></tr><tr><th scope="row">2026-10</th><td>720</td><td>223.03</td><td>211.11</td></tr><tr><th scope="row">2026-11</th><td>720</td><td>202.39</td><td>220.96</td></tr></tbody></table></div></details></div>
+<div class="pd-monitor-part"><h4>하루 중 어느 시간에 오차가 커졌나?</h4>
+<p>2026년 1월 15일의 시간별 공식 예보와 최초 실측을 겹쳐 그렸습니다. 두 선 사이의 간격은 해당 시간의 절대오차입니다.</p>
+<figure><a href="daily-replay.ko.png"><img src="daily-replay.ko.png" width="1221" height="582" loading="lazy" alt="24시간 모두 공식 예보가 최초 실측보다 높았고 오후에 두 선의 간격이 커졌습니다."></a>
+<figcaption>하루 MAE는 650.65 MW였습니다. 자정의 공식 예보는 11,610 MW, 최초 실측은 11,443.96 MW였습니다.</figcaption></figure>
+<strong>자정 실측을 100 MW 높인 합성 실험의 절대오차</strong>
+<div class="pd-score"><span>최초 평가</span><i style="width:100%"></i><b>166.04 MW</b></div>
+<div class="pd-score"><span>정정 평가</span><i style="width:39.77%"></i><b>66.04 MW</b></div>
+<a href="https://github.com/jiwoon-oh/power-demand/blob/main/docs/phase-6/phase-6-report.md">예측·실측 버전별 기록 ↗</a></div></div>
+</section>
+<section id="s6">
+<p class="sec-no">06</p><h3>검증 범위와 재현</h3>
+<p>일반일의 예보 가용 시각은 시장 일정으로 판단했고, 과거 실측의 가용 시각에는 48시간 지연을 가정했습니다. EC2에서는 과거 하루를 재현했습니다. 공개 빠른 시작은 작은 모의 입력으로 수집 동작을 검사하며, 실제 기간을 재현하려면 별도 보관 원본이 필요합니다.</p><p><a href="https://github.com/jiwoon-oh/power-demand/blob/main/README.ko.md">빠른 시작과 코드 ↗</a> · <a href="https://github.com/jiwoon-oh/power-demand/blob/main/docs/phase-9/reproduce-on-windows.md">재현 가이드 ↗</a></p>
+</section>
+</main></div><footer class="wrap"><a href="../../index.ko.html#work">프로젝트 목록 ↗</a></footer>
+<script src="../../assets/motion.js"></script></body></html>

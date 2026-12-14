@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replaying a day-ahead power forecast | Jiwoon Oh</title>
+<meta name="description" content="When actual demand is revised, yesterday’s forecast should still be recoverable. I built a pipeline for New England that ties each hourly prediction to its source versions and lets an analyst replay one operating day without duplicating results.">
+<meta property="og:title" content="Replaying a day-ahead power forecast">
+<meta property="og:description" content="When actual demand is revised, yesterday’s forecast should still be recoverable. I built a pipeline for New England that ties each hourly prediction to its source versions and lets an analyst replay one operating day without duplicating results.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../../assets/case.css">
+<link rel="stylesheet" href="architecture.css">
+</head><body>
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="../../index.html" aria-label="Jiwoon Oh, home">JO.</a>
+    <ul>
+      <li><a href="../../index.html#work">Work</a></li>
+      <li><a href="../../index.html#about">About</a></li>
+      <li><a href="../../index.html#contact">Contact</a></li>
+      <li class="lang"><span aria-current="page">EN</span><a href="index.ko.html" hreflang="ko" lang="ko" aria-label="한국어로 보기">KO</a></li>
+    </ul>
+  </div>
+</nav>
+<header class="wrap hero"><p class="kicker">[Case 01]</p><h1>Replaying a day-ahead power forecast</h1><p class="subtitle">What could the grid operator know by noon the previous day?</p><p class="lede">When actual demand is revised, yesterday’s forecast should still be recoverable. I built a pipeline for New England that ties each hourly prediction to its source versions and lets an analyst replay one operating day without duplicating results.</p>
+<dl class="byline"><div><dt>Role</dt><dd>Pipeline design, implementation and evaluation</dd></div><div><dt>Sources</dt><dd>ISO New England · NOAA GFS</dd></div><div><dt>Stack</dt><dd>Airflow · PostgreSQL · dbt · AWS EC2/EBS</dd></div><div><dt>Project links</dt><dd><a href="#pipeline">Pipeline ↓</a> · <a href="https://github.com/jiwoon-oh/power-demand">GitHub ↗</a></dd></div></dl>
+<div class="picks"><div class="pick keep"><p class="name">Operating days processed</p><p class="val">730</p><span class="tag"><a href="https://github.com/jiwoon-oh/power-demand/blob/main/docs/phase-4/phase-4-report.md">24 months of data ↗</a></span></div><div class="pick split"><p class="name">Failed day recovered</p><p class="val">1</p><span class="tag"><a href="#s3">Only the failed day reran ↗</a></span></div><div class="pick keep"><p class="name">New prediction rows on replay</p><p class="val">0</p><span class="tag"><a href="#s4">24 on the first local run ↗</a></span></div></div></header>
+<section class="wrap pd-overview" id="pipeline" aria-labelledby="pipeline-title">
+<figure><div class="pd-shell"><div class="pd-map">
+<div class="pd-hero"><span class="pd-id">ISO-NE · NEW ENGLAND</span><h2 class="pd-title" id="pipeline-title">Forecast replay pipeline</h2><div class="pd-sub">New England electricity demand · One operating day, from source files to hourly scores</div></div>
+<div class="pd-body">
+<div class="pd-control"><b>Apache Airflow</b><span>Monthly backfills, retries by operating date and manual one-day replay on EC2.</span></div>
+<div class="pd-stages"><div class="pd-node pd-source"><span class="pd-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m2 9 4-4 5 6 5-8 6 3M2 17l4-4 5 6 5-8 6 3"/></svg></span><span class="pd-tech">ISO-NE / NOAA GFS</span><strong>Source data</strong><span class="pd-copy">ISO-NE demand forecasts and actuals, plus GFS temperature forecasts for three cities.</span></div><div class="pd-node pd-archive"><span class="pd-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h18v5H3zM5 9v11h14V9m-10 4h6"/></svg></span><span class="pd-tech">Python / EBS</span><strong>Archive files</strong><span class="pd-copy">Keep source files on EBS alongside collection records and checksums.</span></div><div class="pd-node pd-store"><span class="pd-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v13c0 4 16 4 16 0V5M4 11c0 4 16 4 16 0"/></svg></span><span class="pd-tech">Python / PostgreSQL</span><strong>Verify and load</strong><span class="pd-copy">Validate the archived files, then load source versions and availability records.</span></div><div class="pd-node pd-select"><span class="pd-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg></span><span class="pd-tech">dbt / SQL</span><strong>Build hourly inputs</strong><span class="pd-copy">Join on UTC hour. Select forecast inputs available by noon ET on the prior day.</span></div></div><div class="pd-fork" aria-hidden="true"></div>
+<div class="pd-outputs"><div class="pd-out"><span class="pd-tech">Windows / Python</span><strong>Compare models</strong><span class="pd-copy">Freeze the eligible rows and export them read-only. Compare candidates on the same held-out hours.</span></div><div class="pd-out"><span class="pd-tech">EC2 / PostgreSQL</span><strong>Replay and score</strong><span class="pd-copy">Write the selected ISO-NE forecast by hour. Score it against the actual version available at evaluation time.</span></div></div>
+<div class="pd-bottom"><div><strong class="pd-label">Forecast and evaluation tables</strong><div class="pd-key" role="img" aria-label="Forecast runs have hourly predictions and evaluation runs. Both hourly predictions and evaluation runs are parents of hourly evaluations."><span class="pd-table">forecast_run</span><span class="pd-arrow">→</span><span class="pd-table">hourly_prediction</span><span class="pd-arrow">↓</span><span class="pd-arrow"></span><span class="pd-arrow">↓</span><span class="pd-table">evaluation_run</span><span class="pd-arrow">→</span><span class="pd-table">hourly_evaluation</span></div><span class="pd-copy">Each arrow links one parent to many child rows.</span></div>
+<div><strong class="pd-label">Verified in replay tests</strong><span class="pd-check">Retry of one failed operating day completed the seven-day backfill.</span><span class="pd-check">Same local replay, run twice. Hourly prediction inserts fell from 24 to 0.</span></div></div>
+</div></div></div><figcaption><a href="https://github.com/jiwoon-oh/power-demand/blob/main/docs/phase-9/implemented-system.md">System diagram and table relationships ↗</a></figcaption></figure>
+</section>
+<div class="wrap main"><nav class="rail" aria-label="Contents"><h2>Contents</h2><ol><li><a href="#s1">01 · Set the information cutoff</a></li>
+<li><a href="#s2">02 · What one hourly row contains</a></li>
+<li><a href="#s3">03 · Recover one failed day</a></li>
+<li><a href="#s4">04 · Replay the same day</a></li>
+<li><a href="#s5">05 · Forecast monitoring</a></li>
+<li><a href="#s6">06 · Scope and reproduction</a></li></ol></nav><main>
+<section id="s1">
+<p class="sec-no">01</p><h3>Set the information cutoff</h3>
+<p>Tomorrow’s forecast has a target hour and an earlier availability time. To reconstruct a decision, I selected the version available by noon Eastern time on the previous day. Joining on UTC also keeps the two repeated local hours in autumn distinct.</p><p>Of 17,520 processed hours, 17,470 met the common input and availability criteria. <a href="https://github.com/jiwoon-oh/power-demand/blob/main/dbt/freeze_phase4_dataset.sql">Dataset selection SQL ↗</a></p>
+</section>
+<section id="s2">
+<p class="sec-no">02</p><h3>What one hourly row contains</h3>
+<p>The dbt model joins the ISO-NE forecast and GFS weather on <code>region</code> and <code>target_time_utc</code>. Each row carries the official forecast in MW, its source checksum and availability evidence, plus the GFS run time and temperatures for Boston, Hartford and Burlington. These fields let me trace an hourly input back to the file used for that decision.</p><p><a href="https://github.com/jiwoon-oh/power-demand/blob/main/dbt/models/forecast_inputs.sql">Hourly input SQL ↗</a></p>
+</section>
+<section id="s3">
+<p class="sec-no">03</p><h3>Recover one failed day</h3>
+<p>I deliberately failed December 4 in a seven-day backfill for December 1–7, 2024. The operating-day records identified the gap. I reran December 4 alone, then checked the stored hourly rows. The six successful days retained their results and the full week contained 168 hours.</p><p><a href="https://github.com/jiwoon-oh/power-demand/blob/main/docs/phase-4/linux-replay-lab.md#부분-복구-실제-결과">Recovery log ↗</a> · <a href="https://github.com/jiwoon-oh/power-demand/blob/main/airflow/dags/phase4_archive_replay.py">Backfill DAG ↗</a></p>
+</section>
+<section id="s4">
+<p class="sec-no">04</p><h3>Replay the same day</h3>
+<p>I processed January 15, 2026 twice with identical inputs. The local logs count inserts per run. On EC2 I checked the records retained in PostgreSQL after each successful DAG run.</p><div class="table-wrap"><table><thead><tr><th scope="col">Evidence</th><th scope="col">First run</th><th scope="col">Repeat</th></tr></thead><tbody><tr><th scope="row" class="tl">New hourly predictions · local</th><td>24</td><td>0</td></tr>
+<tr><th scope="row" class="tl">New hourly evaluations · local</th><td>24</td><td>0</td></tr>
+<tr><th scope="row" class="tl">dbt checks passed · local</th><td>18</td><td>18</td></tr>
+<tr><th scope="row" class="tl">Stored forecast / evaluation runs · EC2</th><td>1 / 1</td><td>1 / 1</td></tr></tbody></table></div><p><a href="https://github.com/jiwoon-oh/power-demand/blob/main/docs/phase-8/phase-8-report.md">Local and EC2 evidence ↗</a> · <a href="https://github.com/jiwoon-oh/power-demand/blob/main/src/phase8_demo.py">Replay implementation ↗</a></p><aside class="card"><h4>One forecast, two evaluations</h4><p>For the first hour the forecast was 11,610 MW and the original actual was 11,443.96 MW. In a separate controlled test, adding 100 MW to that actual reduced absolute error from 166.04 to 66.04 MW. The stored forecast stayed at 11,610 MW. Both evaluations remained traceable to their actual-data versions.</p><a href="https://github.com/jiwoon-oh/power-demand/blob/main/docs/phase-6/phase-6-report.md">Correction experiment ↗</a></aside>
+</section>
+<section id="s5">
+<p class="sec-no">05</p><h3>Forecast monitoring</h3>
+<p>On the final 8,735 hours, the official forecast had a mean absolute error of 309.35 MW. The prespecified Ridge correction using temperature reached 323.42 MW. The 95% interval for the increase in error was +5.98 to +20.41 MW, so I kept the official forecast for the daily replay.</p><p><a href="https://github.com/jiwoon-oh/power-demand/blob/main/docs/phase-5/phase-5-report.md">Candidate results and adoption rule ↗</a></p>
+<div id="monitoring" class="pd-monitor">
+<div class="pd-monitor-part">
+<h4>When did the correction help?</h4>
+<p>Monthly mean absolute error on the same eligible hours, December 2025 through November 2026. Lower is better.</p>
+<figure><a href="monthly-mae.en.png"><img src="monthly-mae.en.png" width="1221" height="582" loading="lazy" alt="Ridge has higher monthly MAE than the official forecast in ten of twelve months. Both peak in July."></a><figcaption>Both forecasts had their largest monthly error in July. Ridge improved on the official forecast in September and October. Across winter its error was 26.03 MW higher and across summer 22.21 MW higher.</figcaption></figure>
+<details><summary>Monthly values and eligible hours</summary><div class="table-wrap"><table><thead><tr><th>Month</th><th>Hours</th><th>Official MAE (MW)</th><th>Ridge MAE (MW)</th></tr></thead><tbody><tr><th scope="row">2025-12</th><td>744</td><td>276.80</td><td>318.66</td></tr><tr><th scope="row">2026-01</th><td>744</td><td>307.82</td><td>332.65</td></tr><tr><th scope="row">2026-02</th><td>672</td><td>391.11</td><td>400.96</td></tr><tr><th scope="row">2026-03</th><td>743</td><td>376.95</td><td>385.94</td></tr><tr><th scope="row">2026-04</th><td>720</td><td>243.55</td><td>244.14</td></tr><tr><th scope="row">2026-05</th><td>744</td><td>307.76</td><td>322.91</td></tr><tr><th scope="row">2026-06</th><td>720</td><td>293.29</td><td>306.07</td></tr><tr><th scope="row">2026-07</th><td>744</td><td>438.78</td><td>466.11</td></tr><tr><th scope="row">2026-08</th><td>744</td><td>357.17</td><td>383.40</td></tr><tr><th scope="row">2026-09</th><td>720</td><td>292.16</td><td>284.43</td></tr><tr><th scope="row">2026-10</th><td>720</td><td>223.03</td><td>211.11</td></tr><tr><th scope="row">2026-11</th><td>720</td><td>202.39</td><td>220.96</td></tr></tbody></table></div></details></div>
+<div class="pd-monitor-part"><h4>Where did the error occur on one operating day?</h4>
+<p>January 15, 2026 · 24 hourly forecasts compared with the original actuals. The shaded gap is the absolute error at each hour.</p>
+<figure><a href="daily-replay.en.png"><img src="daily-replay.en.png" width="1221" height="582" loading="lazy" alt="The official forecast is above the original actual in all 24 hours. The gap widens in the afternoon."></a>
+<figcaption>Daily MAE was 650.65 MW. At midnight the forecast was 11,610 MW and the original actual was 11,443.96 MW.</figcaption></figure>
+<strong>Midnight absolute error after a synthetic +100 MW actual revision</strong>
+<div class="pd-score"><span>Original</span><i style="width:100%"></i><b>166.04 MW</b></div>
+<div class="pd-score"><span>Revised</span><i style="width:39.77%"></i><b>66.04 MW</b></div>
+<a href="https://github.com/jiwoon-oh/power-demand/blob/main/docs/phase-6/phase-6-report.md">Forecast and actual versions ↗</a></div></div>
+</section>
+<section id="s6">
+<p class="sec-no">06</p><h3>Scope and reproduction</h3>
+<p>The market schedule served as evidence of forecast availability on ordinary days. Historical actuals used an assumed 48-hour delay. The EC2 run replayed one historical day. The public quick start uses small fixtures to test collection. Full historical replay requires the separate archive.</p><p><a href="https://github.com/jiwoon-oh/power-demand/blob/main/README.md">Quick start and code ↗</a> · <a href="https://github.com/jiwoon-oh/power-demand/blob/main/docs/phase-9/reproduce-on-windows.md">Reproduction guide ↗</a></p>
+</section>
+</main></div><footer class="wrap"><a href="../../index.html#work">Back to projects ↗</a></footer>
+<script src="../../assets/motion.js"></script></body></html>

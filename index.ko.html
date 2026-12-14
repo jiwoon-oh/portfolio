@@ -5,11 +5,11 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Jiwoon Oh — 데이터 사이언스 · 데이터 엔지니어링</title>
-<meta content="e스포츠 예측, 소매 캠페인, 서울 상권 데이터를 분석한 프로젝트에서 모델 선택과 검증 과정을 소개합니다." name="description"/>
+<meta content="전력 수요 예보 재현부터 e스포츠와 소매 분석까지, 데이터 파이프라인과 모델을 검증한 여섯 사례입니다." name="description"/>
 <meta content="website" property="og:type"/>
 <meta content="https://jiwoon-oh.github.io/portfolio/" property="og:url"/>
 <meta content="Jiwoon Oh — 데이터 사이언스 · 데이터 엔지니어링" property="og:title"/>
-<meta content="e스포츠 예측, 소매 캠페인, 서울 상권 데이터를 분석한 프로젝트에서 모델 선택과 검증 과정을 소개합니다." property="og:description"/>
+<meta content="전력 수요 예보 재현부터 e스포츠와 소매 분석까지, 데이터 파이프라인과 모델을 검증한 여섯 사례입니다." property="og:description"/>
 <meta content="https://jiwoon-oh.github.io/portfolio/assets/og-cover.png" property="og:image"/>
 <meta content="1200" property="og:image:width"/>
 <meta content="630" property="og:image:height"/>
@@ -240,8 +240,9 @@ footer{color:var(--mute-text)}
 <div>
 <p class="lab">[01] 주요 작업</p>
 <h2 class="display">프로젝트</h2>
-<p class="lead">e스포츠 사례에서는 미래 경기로 모델을 검증한 과정을, 캠페인 사례에서는 고객 선정이 매출 비교에 미치는 영향을 볼 수 있습니다.</p>
+<p class="lead">전력 예보 사례에서는 실패한 하루의 복구를, e스포츠 사례에서는 미래 경기로 모델을 검증한 과정을 살펴보세요.</p>
 <ul class="checks">
+      <li>배치 처리 · 복구</li>
 <li>예측 · 시뮬레이션</li>
 <li>패널 · 고정효과</li>
 <li>관찰 연구 · 매칭</li>
@@ -251,6 +252,21 @@ footer{color:var(--mute-text)}
 </div>
 <div class="acc">
 <details open>
+      <summary>
+        <h3 class="ptitle display">전력 수요 예보 재현 파이프라인</h3>
+        <span class="arw" aria-hidden="true"></span>
+        <span class="pq">실패한 하루를 복구하고 같은 날을 두 번 처리해도 결과가 같을까요?</span>
+      </summary>
+      <div class="pbody">
+        <div>
+          <p class="pmeta"><span class="lab">[데이터 엔지니어링 · 배치 적재]</span></p>
+          <p class="pmethods">전력·기상 자료 730일을 적재했습니다. 하루치 재현에서 첫 실행은 예측 24행, 같은 입력으로 재실행했을 때는 신규 0행이었습니다.</p>
+          <p class="plinks"><a href="projects/power-demand/index.ko.html">케이스 스터디 ↗</a><a href="https://github.com/jiwoon-oh/power-demand" target="_blank" rel="noopener">코드 ↗</a></p>
+        </div>
+        <a class="pshot" href="projects/power-demand/index.ko.html" aria-label="전력 수요 예보 재현 파이프라인"><img src="assets/thumbs/power-demand.webp" alt="첫 실행과 재실행의 시간별 신규 예측 행 수 비교" width="640" height="400" loading="lazy"></a>
+      </div>
+    </details>
+    <details>
 <summary>
 <h3 class="ptitle display">e스포츠 밴픽 추천</h3>
 <span aria-hidden="true" class="arw"></span>
